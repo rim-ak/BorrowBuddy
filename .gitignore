@@ -1,13 +1,48 @@
-# Compiled bytecode
+# Compiled bytecode & build outputs
 bin/
 tools/bin/
+out/
+target/
+build/
 *.class
+*.jar
+*.war
+*.ear
 
-# Runtime serialized data and backups (root only — do not ignore src/borrowbox/data/)
+# Runtime serialized data, logs & backups (root only — do not ignore src/data/)
 /data/
 *.dat
 *.bak
 *.tmp
+*.log
+hs_err_pid*
+replay_pid*
 
-# OS metadata
+# Local IDE & Eclipse workspace state (keep .project, .classpath, .settings/ tracked)
+.metadata/
+.recommenders/
+.factorypath
+.apt_generated/
+.apt_generated_tests/
+.vscode/
+.idea/
+*.iml
+*.swp
+*.swo
+*~
+
+# OS & Microsoft Office temporary files
 .DS_Store
+._*
+Thumbs.db
+Desktop.ini
+~$*.docx
+~$*.doc
+~$*.xlsx
+~$*.pptx
+
+# Python / helper temporary environments
+__pycache__/
+*.pyc
+.venv/
+venv/

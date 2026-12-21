@@ -1,8 +1,8 @@
-# BorrowBuddy (`BorrowBox`) — Complete Project Report
+# BorrowBuddy — Complete Project Report
 
 ## 1. Introduction
 
-**BorrowBuddy** (Eclipse project name: **BorrowBox**, Java package root: `borrowbox`) is a pure Java SE 17 + Swing campus borrow-and-lend desktop application designed for university students. It enables students to lend academic gear—books, scientific calculators, lab equipment, and drawing tools—either for free or for daily rent in Bangladeshi Taka (`Tk`), while keeping every payment, deposit, escrow hold, late fine, and peer rating self-contained inside the application.
+**BorrowBuddy** (Eclipse project name: **BorrowBuddy**, source root: `src/`) is a pure Java SE 17 + Swing campus borrow-and-lend desktop application designed for university students. It enables students to lend academic gear—books, scientific calculators, lab equipment, and drawing tools—either for free or for daily rent in Bangladeshi Taka (`Tk`), while keeping every payment, deposit, escrow hold, late fine, and peer rating self-contained inside the application.
 
 ### Core Objectives
 - **Peer-to-peer campus sharing:** Let students act as both borrowers and lenders from a single account.
@@ -10,7 +10,7 @@
 - **Safe escrow & non-blocking returns:** Rent is held in the borrower's wallet upon approval. Borrowers can **always** submit a return even with a low balance; on confirmation, held rent settles (with 10% fee), as much of the late fine as the borrower's available balance covers is paid, and any shortfall is saved as an **unpaid due** that blocks future borrows and is auto-paid oldest-first on the next top up.
 - **Easy meeting & privacy:** Registration requires an 11-digit phone number; borrow requests require a pickup spot (plus an optional message) shown to the owner; counterparty phone numbers are visible **only** to the borrower and owner of an approved, unfinished loan (`BORROWED` or `RETURN_PENDING`).
 - **Stuck-return protection:** If an owner leaves a `RETURN_PENDING` loan unconfirmed for **2 days**, Admin can confirm it from the **Requests** page using the exact same settlement rules.
-- **Zero external dependencies:** Built purely with Java SE 17, Swing, `ArrayList`, SHA-256 hashing (`MessageDigest`), and atomic Java Object Serialization (`data/borrowbox.dat`), ready to import and run directly in Eclipse IDE.
+- **Zero external dependencies:** Built purely with Java SE 17, Swing, `ArrayList`, SHA-256 hashing (`MessageDigest`), and atomic Java Object Serialization (`data/borrowbuddy.dat`), ready to import and run directly in Eclipse IDE.
 - **Real OOP design:** Demonstrate genuine encapsulation, inheritance, polymorphism (including method overloading), and abstraction without decorative wrappers or `instanceof` chains for item logic.
 
 ---
@@ -23,7 +23,7 @@
 | **GUI Framework** | Java Swing (`javax.swing`, `java.awt`), custom `Theme`, no GUI builder files |
 | **Build / IDE** | Eclipse IDE Java project (`.project`, `.classpath`, `.settings/`), no Maven/Gradle |
 | **Collections** | `java.util.ArrayList` for all in-memory entity collections |
-| **Persistence** | Java Serialization to `data/borrowbox.dat` (atomic `.tmp` write + replace) |
+| **Persistence** | Java Serialization to `data/borrowbuddy.dat` (atomic `.tmp` write + replace) |
 | **Security** | SHA-256 password hashing (64-char hex digest); no plaintext passwords stored; phone numbers visible only to borrower/owner of an active approved loan |
 | **Currency** | Displayed as `Tk`, stored as `int` |
 | **External Libraries** | None (0 external `.jar` files) |
@@ -33,17 +33,17 @@
 
 ## 3. Architecture & Package Structure
 
-BorrowBuddy follows a strict 4-layer architecture: **UI (`borrowbox.ui`) → Services (`borrowbox.service`) → Data (`borrowbox.data`) → Domain Model (`borrowbox.model`)**, supported by `borrowbox.contract` and `borrowbox.exception`. UI classes never touch `FileStorage` or mutate `DataStore` lists directly.
+BorrowBuddy follows a strict 4-layer architecture: **UI (`ui`) → Services (`service`) → Data (`data`) → Domain Model (`model`)**, supported by `contract` and `exception`. UI classes never touch `FileStorage` or mutate `DataStore` lists directly.
 
 ```mermaid
 flowchart TD
-    Main["borrowbox.Main (EDT)"] --> UI["borrowbox.ui (Frames, Panels, Dialogs, Theme)"]
-    UI --> Services["borrowbox.service (Auth, Item, Borrow, Wallet, Rating)"]
-    Services --> Contracts["borrowbox.contract (Rateable, Searchable)"]
-    Services --> Model["borrowbox.model (User, Item, BorrowRequest, Rating, Transaction, Enums)"]
-    Services --> Data["borrowbox.data (DataStore, FileStorage, SampleData)"]
-    Services --> Exceptions["borrowbox.exception (BorrowBoxException Hierarchy)"]
-    Data --> Disk["data/borrowbox.dat (Atomic Serialization)"]
+    Main["Main (EDT)"] --> UI["ui (Frames, Panels, Dialogs, Theme)"]
+    UI --> Services["service (Auth, Item, Borrow, Wallet, Rating)"]
+    Services --> Contracts["contract (Rateable, Searchable)"]
+    Services --> Model["model (User, Item, BorrowRequest, Rating, Transaction, Enums)"]
+    Services --> Data["data (DataStore, FileStorage, SampleData)"]
+    Services --> Exceptions["exception (BorrowBuddyException Hierarchy)"]
+    Data --> Disk["data/borrowbuddy.dat (Atomic Serialization)"]
 ```
 
 ### Project Folder Layout (`BorrowBuddy/`)
@@ -51,14 +51,14 @@ flowchart TD
 | Path | Count | Contents |
 | :--- | :---: | :--- |
 | `.project`, `.classpath`, `.settings/` | 4 config files | Eclipse Java nature, `src`/`bin`, `JavaSE-17`, UTF-8 encoding |
-| `src/borrowbox/` | 1 | `Main.java` (EDT entry point, storage boot, corruption warning dialog) |
-| `src/borrowbox/model/` | 16 | `User`, `Student`, `Admin`, `Item`, `Book`, `Calculator`, `LabEquipment`, `DrawingTool`, `BorrowRequest`, `Rating`, `Transaction`, `ItemCategory`, `ItemCondition`, `ItemStatus`, `RequestStatus`, `TransactionType` |
-| `src/borrowbox/contract/` | 2 | `Rateable`, `Searchable` |
-| `src/borrowbox/exception/` | 6 | `BorrowBoxException` (base), `ValidationException`, `AuthenticationException`, `InsufficientBalanceException`, `BusinessRuleException`, `StorageException` |
-| `src/borrowbox/data/` | 3 | `DataStore`, `FileStorage`, `SampleData` |
-| `src/borrowbox/service/` | 5 | `AuthService`, `ItemService`, `BorrowService`, `WalletService`, `RatingService` |
-| `src/borrowbox/ui/` | 22 | `Theme`, `Refreshable`, `AppContext`, `LoginFrame`, `MainFrame`, 7 Student panels, 5 Admin panels, 5 modal dialogs |
-| `src/borrowbox/test/` | 1 | `ServiceCheck` (16 standalone `PASS`/`FAIL` verification checks, no JUnit) |
+| `src/` | 1 | `Main.java` (EDT entry point, storage boot, corruption warning dialog) |
+| `src/model/` | 16 | `User`, `Student`, `Admin`, `Item`, `Book`, `Calculator`, `LabEquipment`, `DrawingTool`, `BorrowRequest`, `Rating`, `Transaction`, `ItemCategory`, `ItemCondition`, `ItemStatus`, `RequestStatus`, `TransactionType` |
+| `src/contract/` | 2 | `Rateable`, `Searchable` |
+| `src/exception/` | 6 | `BorrowBuddyException` (base), `ValidationException`, `AuthenticationException`, `InsufficientBalanceException`, `BusinessRuleException`, `StorageException` |
+| `src/data/` | 3 | `DataStore`, `FileStorage`, `SampleData` |
+| `src/service/` | 5 | `AuthService`, `ItemService`, `BorrowService`, `WalletService`, `RatingService` |
+| `src/ui/` | 22 | `Theme`, `Refreshable`, `AppContext`, `LoginFrame`, `MainFrame`, 7 Student panels, 5 Admin panels, 5 modal dialogs |
+| `src/test/` | 1 | `ServiceCheck` (16 standalone `PASS`/`FAIL` verification checks, no JUnit) |
 | `bin/` | Compiled output | Compiled Java 17 `.class` files |
 | `PROJECT_REPORT.md` | 1 | This consolidated report |
 
@@ -91,7 +91,7 @@ flowchart TD
 - **Escrow math:** `available = balance - heldAmount`. Held money stays inside `balance` but **cannot** be used for new borrow requests or other loans.
 - Neither `balance` nor `available` can ever go negative.
 - **Wallet metrics shown:** `Balance`, `Held Amount`, `Available`, `Total Earned` (`RENT_RECEIVED + FINE_RECEIVED`), `Total Spent` (`PLATFORM_FEE + RENT_PAID + FINE_PAID`), and `Unpaid Due`.
-- **Platform income rule:** Only `PLATFORM_FEE` transactions (`rent / 10`, rounded down, taken from the owner's earnings on return confirmation) count as BorrowBox income. Free items, late fines, rent, and deposits are excluded.
+- **Platform income rule:** Only `PLATFORM_FEE` transactions (`rent / 10`, rounded down, taken from the owner's earnings on return confirmation) count as BorrowBuddy income. Free items, late fines, rent, and deposits are excluded.
 
 ### 5.2 Items (Free Posting)
 - Publishing, editing, relisting, and returning items to `AVAILABLE` after a loan are all **free** (no posting fee).
@@ -149,9 +149,9 @@ Overdue loans (`BORROWED` with `today > dueDate`, or `RETURN_PENDING` with `retu
 
 ### 5.6 Error Handling & Data Safety
 - All input fields validate empty text, non-integers, negative numbers, and out-of-range values with user-friendly dialogs. Stack traces are never shown to users.
-- Every successful mutation persists immediately via `FileStorage.save`: writes to `data/borrowbox.dat.tmp`, flushes, and moves over `data/borrowbox.dat` (`ATOMIC_MOVE` with `REPLACE_EXISTING` fallback).
-- If `data/borrowbox.dat` is missing on startup, `SampleData.createDefaultStore()` seeds and saves fresh data.
-- If `data/borrowbox.dat` is unreadable/corrupted, it is renamed to `data/borrowbox.dat.corrupt-<yyyyMMdd-HHmmss>.bak`, the user receives a warning dialog with the backup path, and BorrowBuddy starts cleanly with fresh sample data.
+- Every successful mutation persists immediately via `FileStorage.save`: writes to `data/borrowbuddy.dat.tmp`, flushes, and moves over `data/borrowbuddy.dat` (`ATOMIC_MOVE` with `REPLACE_EXISTING` fallback).
+- If `data/borrowbuddy.dat` is missing on startup, `SampleData.createDefaultStore()` seeds and saves fresh data.
+- If `data/borrowbuddy.dat` is unreadable/corrupted, it is renamed to `data/borrowbuddy.dat.corrupt-<yyyyMMdd-HHmmss>.bak`, the user receives a warning dialog with the backup path, and BorrowBuddy starts cleanly with fresh sample data.
 - Every `Serializable` class and custom exception declares `private static final long serialVersionUID = 1L;`.
 
 ---
@@ -248,7 +248,7 @@ classDiagram
 
 ### 6.3 Exact Entity Field Schemas
 
-#### `DataStore` (`borrowbox.data.DataStore` — root serialized object)
+#### `DataStore` (`data.DataStore` — root serialized object)
 | Field | Type | Default / Pattern | Notes |
 | :--- | :--- | :--- | :--- |
 | `users` | `ArrayList<User>` | `[]` | Holds `Admin` and `Student` accounts; getter returns copy |
@@ -262,7 +262,7 @@ classDiagram
 | `nextTransactionNumber` | `int` | `101` | Generates `TXN-101`, `TXN-102`, ... |
 | `nextDepositRefNumber` | `int` | `1001` | Generates `DP-1001`, `DP-1002`, ... |
 
-#### `User` / `Student` / `Admin` (`borrowbox.model`)
+#### `User` / `Student` / `Admin` (`model`)
 | Field | Owner Class | Type | Constraints / Notes |
 | :--- | :--- | :--- | :--- |
 | `userId` | `User` | `String` (`final`) | Unique (case-insensitive), trimmed, no spaces |
@@ -277,7 +277,7 @@ classDiagram
 
 Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT = 100000`.
 
-#### `Item` & Subclasses (`borrowbox.model`)
+#### `Item` & Subclasses (`model`)
 | Field | Owner Class | Type | Constraints / Notes |
 | :--- | :--- | :--- | :--- |
 | `itemId` | `Item` | `String` (`final`) | Pattern `ITM-###` |
@@ -293,7 +293,7 @@ Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT =
 | `model` | `Calculator` | `String` | Non-blank; `LATE_FEE_PER_DAY = 20` |
 | `courseCode` | `LabEquipment` | `String` | Non-blank; `LATE_FEE_PER_DAY = 50` |
 
-#### `BorrowRequest` (`borrowbox.model.BorrowRequest`)
+#### `BorrowRequest` (`model.BorrowRequest`)
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `requestId` | `String` (`final`) | Pattern `REQ-###` |
@@ -318,7 +318,7 @@ Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT =
 | `settled` | `boolean` | `true` once `confirmReturn()` completes (prevents double payout) |
 | `status` | `RequestStatus` | `PENDING`, `BORROWED`, `RETURN_PENDING`, `RETURNED`, `REJECTED`, `CANCELLED` |
 
-#### `Rating` (`borrowbox.model.Rating`)
+#### `Rating` (`model.Rating`)
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `ratingId` | `String` (`final`) | Pattern `RAT-###` |
@@ -329,7 +329,7 @@ Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT =
 | `comment` | `String` (`final`) | Optional (trimmed, `""` if blank) |
 | `createdAt` | `LocalDate` (`final`) | Date rating submitted |
 
-#### `Transaction` (`borrowbox.model.Transaction`)
+#### `Transaction` (`model.Transaction`)
 | Field | Type | Constraints / Notes |
 | :--- | :--- | :--- |
 | `transactionId` | `String` (`final`) | Pattern `TXN-###` |
@@ -373,7 +373,7 @@ Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT =
 | Pillar / Concept | Exact Classes & Methods | How It Works |
 | :--- | :--- | :--- |
 | **Encapsulation** | `Student` (`phoneNumber`, `balance`, `heldAmount`, `deposit`, `payFromAvailable`, `holdFunds`, `releaseAndPayHeld`, `receiveEarning`, `getRatings`), `Item` (`updateDetails`, `markBorrowed`, `markReturned`, `unlist`, `relist`), `BorrowRequest` (`approve`, `reject`, `cancel`, `markReturnRequested`, `confirmReturn`, `payDue`, `settled`), `DataStore` (defensive copy getters) | All fields are `private`, no raw balance/status setters exist, and list getters return `new ArrayList<>(...)` copies. |
-| **Inheritance** | `User → Student, Admin`; `Item → Book, Calculator, LabEquipment, DrawingTool`; `BorrowBoxException → ValidationException, AuthenticationException, InsufficientBalanceException, BusinessRuleException, StorageException` | Common identity, hashing, item attributes, lifecycle logic, and exception handling live in parent classes. |
+| **Inheritance** | `User → Student, Admin`; `Item → Book, Calculator, LabEquipment, DrawingTool`; `BorrowBuddyException → ValidationException, AuthenticationException, InsufficientBalanceException, BusinessRuleException, StorageException` | Common identity, hashing, item attributes, lifecycle logic, and exception handling live in parent classes. |
 | **Polymorphism (Override)** | `Item.getLateFeePerDay()`, `getCategory()`, `getExtraDetails()`, `getExtraFieldLabel()`, `getExtraFieldValue()`, `setExtraFieldValue()`; `User.getRole()`, `isAdmin()`; `Refreshable.refreshData()` | `BorrowService`, `ItemDialog`, and UI tables operate on `Item`/`User` references with zero `instanceof` chains on item subclasses. |
 | **Polymorphism (Overload)** | `ItemService.search(String)`, `search(ItemCategory)`, `search(String, ItemCategory, boolean)`; `BorrowService.requestBorrow` / `approveRequest` / `markReturned` / `confirmReturn` (with optional `LocalDate`) | Same method name accepts different parameter lists for flexible filtering and deterministic testing. |
 | **Abstraction** | Abstract classes `User` & `Item`; interfaces `Rateable` (implemented by `Student`) & `Searchable` (implemented by `Item`); service layer (`AuthService`, `ItemService`, `BorrowService`, `WalletService`, `RatingService`) | Hides SHA-256 hashing, storage serialization, validation, and escrow mechanics behind clean contracts. |
@@ -386,7 +386,7 @@ Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT =
 4. **Why are deposits, rent, and late fines not platform income?** `WalletService.getTotalPlatformIncome()` and `getPlatformFeeCount()` count only `TransactionType.PLATFORM_FEE` (`10%` of settled rent, `0` on free items and fines).
 5. **How is phone number privacy enforced?** `BorrowService.getCounterpartyPhone(viewer, req)` returns a phone number strictly when `viewer` is the borrower or owner AND `req.canSharePhone()` (`BORROWED` or `RETURN_PENDING`).
 6. **Why return `new ArrayList<>(...)` from getters?** Defensive copying prevents callers from mutating internal `DataStore` or `Student` lists and bypassing validation or disk saves.
-7. **How is `data/borrowbox.dat` protected against corruption?** `FileStorage.save` writes to `borrowbox.dat.tmp` first and atomically replaces `borrowbox.dat`. Unreadable files are renamed to `.corrupt-<timestamp>.bak` with a user warning before regenerating sample data.
+7. **How is `data/borrowbuddy.dat` protected against corruption?** `FileStorage.save` writes to `borrowbuddy.dat.tmp` first and atomically replaces `borrowbuddy.dat`. Unreadable files are renamed to `.corrupt-<timestamp>.bak` with a user warning before regenerating sample data.
 
 ---
 
@@ -394,20 +394,20 @@ Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT =
 
 ### Eclipse Import & Run
 1. Open Eclipse → **File → Import → General → Existing Projects into Workspace**.
-2. Browse to the `BorrowBuddy` folder (`.project` displays project name `BorrowBox`). Click **Finish**.
-3. Run `src/borrowbox/Main.java` → **Run As → Java Application**.
-4. To run checks, run `src/borrowbox/test/ServiceCheck.java` → **Run As → Java Application**.
+2. Browse to the `BorrowBuddy` folder (`.project` displays project name `BorrowBuddy`). Click **Finish**.
+3. Run `src/Main.java` → **Run As → Java Application**.
+4. To run checks, run `src/test/ServiceCheck.java` → **Run As → Java Application**.
 
 ### Terminal Build & Run
 ```bash
 cd BorrowBuddy
 javac --release 17 -encoding UTF-8 -d bin $(find src -name "*.java")
-java -cp bin borrowbox.test.ServiceCheck
-java -cp bin borrowbox.Main
+java -cp bin test.ServiceCheck
+java -cp bin Main
 ```
 
 ### Resetting Data
-Close the app, delete `data/borrowbox.dat` (and any `data/*.bak` files), and re-run `borrowbox.Main` to regenerate clean sample data relative to today.
+Close the app, delete `data/borrowbuddy.dat` (and any `data/*.bak` files), and re-run `Main` to regenerate clean sample data relative to today.
 
 ### Seeded Sample Data Snapshot
 
@@ -448,10 +448,10 @@ Close the app, delete `data/borrowbox.dat` (and any `data/*.bak` files), and re-
 
 ## 10. Verification Results
 
-Verified with Eclipse's embedded OpenJDK 25 compiler targeting `--release 17` (`-encoding UTF-8`) on the clean `BorrowBuddy/` source tree after deleting `data/borrowbox.dat`:
+Verified with Eclipse's embedded OpenJDK 25 compiler targeting `--release 17` (`-encoding UTF-8`) on the clean `BorrowBuddy/` source tree after deleting `data/borrowbuddy.dat`:
 
 - **Clean Compilation:** `javac --release 17 -encoding UTF-8 -d bin $(find src -name "*.java")` exited with code `0` (0 errors).
-- **`borrowbox.test.ServiceCheck` — 16/16 `PASS`:**
+- **`test.ServiceCheck` — 16/16 `PASS`:**
   1. `free posting allows listing at Tk 0 with no fee transaction`
   2. `simple top up accepts 1..100000, records DEPOSIT, and rejects out-of-range`
   3. `request, approve, return and confirm: 10% fee rounded down and pays once`

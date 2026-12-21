@@ -1,17 +1,17 @@
-import borrowbox.data.FileStorage;
-import borrowbox.data.FileStorage.LoadResult;
-import borrowbox.model.BorrowRequest;
-import borrowbox.model.Item;
-import borrowbox.model.Student;
-import borrowbox.model.User;
-import borrowbox.ui.AppContext;
-import borrowbox.ui.BorrowRequestDialog;
-import borrowbox.ui.DemoPayDialog;
-import borrowbox.ui.ItemDetailsDialog;
-import borrowbox.ui.ItemDialog;
-import borrowbox.ui.LoginFrame;
-import borrowbox.ui.MainFrame;
-import borrowbox.ui.RatingDialog;
+import data.FileStorage;
+import data.FileStorage.LoadResult;
+import model.BorrowRequest;
+import model.Item;
+import model.Student;
+import model.User;
+import ui.AppContext;
+import ui.BorrowRequestDialog;
+import ui.DemoPayDialog;
+import ui.ItemDetailsDialog;
+import ui.ItemDialog;
+import ui.LoginFrame;
+import ui.MainFrame;
+import ui.RatingDialog;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Graphics2D;
@@ -34,7 +34,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
 /**
- * Throwaway screenshot capture helper (kept outside src/borrowbox).
+ * Throwaway screenshot capture helper (kept outside src).
  * Launches the real Swing frames/dialogs on the EDT and renders them to PNGs.
  */
 public final class ScreenshotRunner {
@@ -48,7 +48,7 @@ public final class ScreenshotRunner {
         // Set cross-platform clean rendering matching the app Theme.
         SwingUtilities.invokeAndWait(() -> {
             try {
-                borrowbox.ui.Theme.applyLookAndFeel();
+                ui.Theme.applyLookAndFeel();
             } catch (Exception ignored) {
             }
         });
