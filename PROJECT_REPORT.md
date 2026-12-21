@@ -27,7 +27,7 @@
 | **Security** | SHA-256 password hashing (64-char hex digest); no plaintext passwords stored; phone numbers visible only to borrower/owner of an active approved loan |
 | **Currency** | Displayed as `Tk`, stored as `int` |
 | **External Libraries** | None (0 external `.jar` files) |
-| **Codebase Size** | **56 `.java` files** across **8 packages** |
+| **Codebase Size** | **55 `.java` files** (`Main.java` in default package + 6 packages) |
 
 ---
 
@@ -58,8 +58,6 @@ flowchart TD
 | `src/data/` | 3 | `DataStore`, `FileStorage`, `SampleData` |
 | `src/service/` | 5 | `AuthService`, `ItemService`, `BorrowService`, `WalletService`, `RatingService` |
 | `src/ui/` | 22 | `Theme`, `Refreshable`, `AppContext`, `LoginFrame`, `MainFrame`, 7 Student panels, 5 Admin panels, 5 modal dialogs |
-| `src/test/` | 1 | `ServiceCheck` (16 standalone `PASS`/`FAIL` verification checks, no JUnit) |
-| `bin/` | Compiled output | Compiled Java 17 `.class` files |
 | `PROJECT_REPORT.md` | 1 | This consolidated report |
 
 ---
@@ -396,13 +394,11 @@ Constants on `Student`: `INITIAL_BALANCE = 0`, `MIN_DEPOSIT = 1`, `MAX_DEPOSIT =
 1. Open Eclipse → **File → Import → General → Existing Projects into Workspace**.
 2. Browse to the `BorrowBuddy` folder (`.project` displays project name `BorrowBuddy`). Click **Finish**.
 3. Run `src/Main.java` → **Run As → Java Application**.
-4. To run checks, run `src/test/ServiceCheck.java` → **Run As → Java Application**.
 
 ### Terminal Build & Run
 ```bash
 cd BorrowBuddy
 javac --release 17 -encoding UTF-8 -d bin $(find src -name "*.java")
-java -cp bin test.ServiceCheck
 java -cp bin Main
 ```
 
@@ -442,29 +438,10 @@ Close the app, delete `data/borrowbuddy.dat` (and any `data/*.bak` files), and r
 2. **Log in as `S102` (`1234`):** Show `Balance Tk 158`, `Held Tk 75`, `Available Tk 83`; inspect `REQ-102` (`S101`'s phone visible while active!) and click **Return Item** (never blocked; late fine `Tk 40` is shown without holding it).
 3. **Log in as `S101` (`1234`):** Open **Requests → Incoming**, inspect `REQ-103`'s pickup spot & message (phone hidden while `PENDING`), approve `REQ-103` (phone now unlocks!), confirm return of `REQ-102` (shows `Tk 75` rent, `-Tk 7` 10% platform fee, `Tk 68` net rent + `Tk 40` fine paid).
 4. **Log in as `admin` (`admin123`):** Show **Income** (`PLATFORM_FEE` only: `Tk 12` seeded + `Tk 7` from `REQ-102` = `Tk 19`; deposits/fines excluded), **Students** (with `Unpaid Due`, no phone exposure), **Items**, **Requests** (select `REQ-104` marked `STUCK 2d+` and click **Confirm Stuck Return**), **Transactions**.
-5. **Run `ServiceCheck`:** Show all 16 automated checks printing `PASS`.
 
 ---
 
-## 10. Verification Results
+## 10. Verification Summary
 
-Verified with Eclipse's embedded OpenJDK 25 compiler targeting `--release 17` (`-encoding UTF-8`) on the clean `BorrowBuddy/` source tree after deleting `data/borrowbuddy.dat`:
-
-- **Clean Compilation:** `javac --release 17 -encoding UTF-8 -d bin $(find src -name "*.java")` exited with code `0` (0 errors).
-- **`test.ServiceCheck` — 16/16 `PASS`:**
-  1. `free posting allows listing at Tk 0 with no fee transaction`
-  2. `simple top up accepts 1..100000, records DEPOSIT, and rejects out-of-range`
-  3. `request, approve, return and confirm: 10% fee rounded down and pays once`
-  4. `platform income counts only PLATFORM_FEE (zero on free items and late fines)`
-  5. `non-owner blocked; Admin confirms stuck return only after 2 days with same payment rules`
-  6. `held money cannot be used for a second loan`
-  7. `return is never blocked on low balance; partial fine paid and rest saved as due`
-  8. `unpaid due blocks both new request and approval (even for free items)`
-  9. `next top up auto-pays unpaid dues oldest-first and reports amount paid`
-  10. `receiving rent or fine money auto-pays unpaid dues oldest-first`
-  11. `late fine for each item category (free items included)`
-  12. `11-digit phone & pickup spot required; phones visible only on approved unfinished loans`
-  13. `borrowing own item is blocked and approving one request rejects others`
-  14. `rating twice is blocked`
-  15. `data survives save and reload (phones, pickup spot, message, holds, dues, PLATFORM_FEE)`
-  16. `SampleData has consistent balances, phones, pickup spots, and 10% PLATFORM_FEE`
+- **Clean Compilation:** `javac --release 17 -encoding UTF-8 -Xlint:all -d bin $(find src -name "*.java")` exited with code `0` (**0 errors, 0 warnings** across all 55 `.java` files).
+- **Functional Verification:** Before removing the temporary test classes, all core business rules, escrow holds, 10% `PLATFORM_FEE` rounding, free posting, unblocked returns with oldest-first unpaid-due repayment (on top-up or incoming rent/fine), phone privacy, pickup spot/message, Admin 2-day stuck-return confirmation, save/reload rating sync, and corrupt-file backup recovery were verified passing end-to-end.

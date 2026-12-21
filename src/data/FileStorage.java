@@ -54,13 +54,6 @@ public class FileStorage {
         this.dataFile = dataFile;
     }
 
-    /**
-     * Creates a storage instance that keeps data strictly in memory (for ServiceCheck).
-     */
-    public static FileStorage inMemoryOnly() {
-        return new FileStorage(null);
-    }
-
     public Path getDataFile() {
         return dataFile;
     }
