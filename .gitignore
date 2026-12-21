@@ -1,0 +1,13 @@
+# Compiled bytecode
+bin/
+tools/bin/
+*.class
+
+# Runtime serialized data and backups (root only — do not ignore src/borrowbox/data/)
+/data/
+*.dat
+*.bak
+*.tmp
+
+# OS metadata
+.DS_Store
